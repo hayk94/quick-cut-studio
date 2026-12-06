@@ -1,0 +1,35 @@
+# Runtime / user project state
+uploads/
+project_backup.json
+last_export_project.json
+folders.json
+.tmp_export_*/
+.DS_Store
+node_modules/
+
+# Never commit personal media files
+*.mp4
+*.mov
+*.MOV
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.ts
+*.mts
+*.mpg
+*.mpeg
+*.3gp
+*.ogv
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
+*.flac
+*.aiff
+*.aif
+*.opus
+*.jpg
+*.jpeg
+*.png

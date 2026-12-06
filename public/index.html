@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Video &amp; Music Editor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-dot"></span>
+        <h1>Quick Cut Studio</h1>
+      </div>
+
+      <div class="topbar-loaders">
+        <div class="media-picker">
+          <label for="videoSelect">Video</label>
+          <select id="videoSelect"></select>
+          <button id="addVideoBtn" class="btn btn-secondary" title="Append selected video to Video Track">+ Add Video</button>
+          <button id="uploadVideoBtn" class="btn btn-secondary" title="Import one or more video files from any folder">Import File(s)</button>
+          <input id="uploadVideoInput" class="sr-file-input" type="file" multiple accept="video/*,.mov,.mp4,.webm,.mkv,.m4v,.avi,.ts,.mts,.mpg,.mpeg,.3gp,.ogv" />
+        </div>
+
+        <div class="media-picker">
+          <label for="musicSelect">Music</label>
+          <select id="musicSelect"></select>
+          <button id="addMusicBtn" class="btn btn-emerald" title="Append selected music to Music Track">+ Add Music</button>
+          <button id="uploadMusicBtn" class="btn btn-secondary" title="Import one or more audio files from any folder">Import File(s)</button>
+          <input id="uploadMusicInput" class="sr-file-input" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.aiff,.aif,.opus" />
+        </div>
+
+        <button id="addFolderBtn" class="btn btn-secondary" title="Link another folder on your Mac so its videos/music appear in the dropdowns">📁 Add Folder</button>
+        <button id="refreshFilesBtn" class="btn btn-ghost" title="Refresh media list">↻</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="undoBtn" class="btn btn-ghost" title="Undo (Cmd/Ctrl+Z)" disabled>↶ Undo</button>
+        <button id="redoBtn" class="btn btn-ghost" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷ Redo</button>
+        <button id="resetBtn" class="btn btn-ghost" title="Reset project">Reset</button>
+        <button id="openExportBtn" class="btn btn-primary">Export MP4</button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left/Center Editor Column -->
+      <section class="editor-main">
+        <!-- Preview Stage -->
+        <div class="preview-stage">
+          <div class="preview-frame">
+            <video id="videoPlayer" playsinline preload="auto"></video>
+            <audio id="audioPlayer" preload="auto"></audio>
+            <div id="previewOverlay" class="preview-overlay hidden">
+              <span id="previewOverlayText">Add a video clip to begin</span>
+            </div>
+          </div>
+          <div class="preview-status-pills">
+            <span id="videoClipBadge" class="status-pill">No video clip</span>
+            <span id="musicClipBadge" class="status-pill status-pill-music">No music clip</span>
+          </div>
+        </div>
+
+        <!-- Transport & Cut Controls Bar -->
+        <div class="transport-bar">
+          <div class="transport-group">
+            <button id="jumpStartBtn" class="btn btn-icon" title="Jump to start (Home)">⏮</button>
+            <button id="stepBackBigBtn" class="btn btn-icon" title="Back 1s (←)">-1s</button>
+            <button id="stepBackSmallBtn" class="btn btn-icon" title="Back 0.1s">-.1s</button>
+            <button id="playPauseBtn" class="btn btn-play" title="Play / Pause (Space)">▶ Play</button>
+            <button id="stepFwdSmallBtn" class="btn btn-icon" title="Forward 0.1s">+.1s</button>
+            <button id="stepFwdBigBtn" class="btn btn-icon" title="Forward 1s (→)">+1s</button>
+            <div class="timecode" id="timecodeDisplay">00:00.0 / 00:00.0</div>
+          </div>
+
+          <div class="transport-group cut-group">
+            <button id="cutVideoBtn" class="btn btn-cut-video" title="Split Video clip at playhead (S)">✂ Cut Video <kbd>S</kbd></button>
+            <button id="cutMusicBtn" class="btn btn-cut-music" title="Split Music clip at playhead (M)">✂ Cut Music <kbd>M</kbd></button>
+            <button id="cutBothBtn" class="btn btn-secondary" title="Split both tracks at playhead (Shift+S)">✂ Both</button>
+          </div>
+
+          <div class="transport-group audio-group">
+            <button id="muteVideoAudioBtn" class="btn btn-mute active" title="Mute or unmute original audio inside the video">
+              🔇 Video Audio: Muted
+            </button>
+            <label class="zoom-control" title="Timeline zoom">
+              <span>Zoom</span>
+              <input id="zoomSlider" type="range" min="4" max="80" value="14" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Dual-Track Timeline Area -->
+        <div class="timeline-wrapper">
+          <div class="timeline-headers">
+            <div class="ruler-corner">Timeline</div>
+
+            <div class="track-header track-header-video">
+              <div class="track-title-row">
+                <span class="track-dot track-dot-video"></span>
+                <strong>Video Track</strong>
+                <span id="videoTrackDuration" class="track-dur">0:00.0</span>
+              </div>
+              <div class="track-controls-row">
+                <button id="trackMuteVideoBtn" class="mini-toggle active" title="Toggle original video audio">🔇 Video Audio Muted</button>
+              </div>
+            </div>
+
+            <div class="track-header track-header-music">
+              <div class="track-title-row">
+                <span class="track-dot track-dot-music"></span>
+                <strong>Music Track</strong>
+                <span id="musicTrackDuration" class="track-dur">0:00.0</span>
+              </div>
+              <div class="track-controls-row">
+                <button id="muteMusicBtn" class="mini-toggle" title="Mute or unmute music track">🔊 Music On</button>
+                <input id="musicVolumeSlider" type="range" min="0" max="1.5" step="0.05" value="0.85" title="Music volume" />
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-scroll" id="timelineScroll">
+            <div class="timeline-canvas" id="timelineCanvas">
+              <!-- Time Ruler -->
+              <div class="timeline-ruler" id="timelineRuler">
+                <canvas id="rulerCanvas"></canvas>
+              </div>
+
+              <!-- Video Track Lane -->
+              <div class="track-lane track-lane-video" id="videoTrackLane" data-track="video">
+                <div class="lane-empty-hint" id="videoEmptyHint">Click "+ Add Video" above or drag video parts back here</div>
+              </div>
+
+              <!-- Music Track Lane -->
+              <div class="track-lane track-lane-music" id="musicTrackLane" data-track="audio">
+                <div class="lane-empty-hint" id="musicEmptyHint">Select a song above and click "+ Add Music", or drag music parts here</div>
+              </div>
+
+              <!-- Vertical Playhead -->
+              <div class="playhead" id="playhead">
+                <div class="playhead-head"></div>
+                <div class="playhead-line"></div>
+              </div>
+
+              <!-- Drag Insertion Indicator -->
+              <div class="drop-indicator hidden" id="dropIndicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right-Side Pane: "For Later" Holding Bin -->
+      <aside class="later-pane" id="laterPane">
+        <div class="later-header">
+          <div class="later-title-row">
+            <h2>For Later</h2>
+            <span class="later-count" id="laterCount">0</span>
+          </div>
+          <p class="later-subtitle">Drag cut video or music parts here to save for later, or drag them back onto a track.</p>
+          <div class="later-tabs">
+            <button class="later-tab active" data-filter="all">All</button>
+            <button class="later-tab" data-filter="video">Video</button>
+            <button class="later-tab" data-filter="audio">Music</button>
+          </div>
+        </div>
+
+        <div class="later-dropzone" id="laterDropzone">
+          <div class="later-empty" id="laterEmpty">
+            <div class="later-empty-icon">📦</div>
+            <div>Drop cut parts here to store them for later</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Export Edited Video</h3>
+        <button id="closeExportBtn" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Output Filename (saved in project folder)</span>
+          <input id="exportFilenameInput" type="text" value="edited_video.mp4" />
+        </label>
+
+        <div class="export-summary" id="exportSummary"></div>
+
+        <label class="checkbox-field">
+          <input id="trimMusicCheckbox" type="checkbox" checked />
+          <span>Trim music track to match total video length</span>
+        </label>
+
+        <label class="checkbox-field">
+          <input id="fadeOutCheckbox" type="checkbox" checked />
+          <span>Add smooth 2-second music fade-out at the end</span>
+        </label>
+
+        <div id="exportProgressWrap" class="export-progress hidden">
+          <div class="progress-bar-bg">
+            <div id="exportProgressFill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="exportProgressText" class="progress-text">Starting export...</div>
+        </div>
+
+        <div id="exportResult" class="export-result hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelExportBtn" class="btn btn-ghost">Close</button>
+        <button id="startExportBtn" class="btn btn-primary">Render MP4</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fileDropOverlay" class="file-drop-overlay hidden">
+    <div class="file-drop-box">
+      <div class="file-drop-icon">📥</div>
+      <div class="file-drop-title">Drop video or music files anywhere</div>
+      <div class="file-drop-sub">Drop onto Video Track, Music Track, or "For Later" pane — or anywhere to add</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

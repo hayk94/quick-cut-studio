@@ -1,0 +1,14 @@
+{
+  "name": "quick-cut-studio",
+  "version": "1.0.0",
+  "description": "Simple local web-based video and music timeline editor powered by Node.js and FFmpeg",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
